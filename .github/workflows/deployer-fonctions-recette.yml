@@ -1,0 +1,31 @@
+# MyTunigo — copie les fonctions serveur de la prod vers la recette.
+# Lancement manuel : onglet Actions > « Déployer les fonctions en recette » > Run workflow.
+name: Déployer les fonctions en recette
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fonctions-recette
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copie des fonctions prod -> recette
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          FN_RESEND_API_KEY: ${{ secrets.FN_RESEND_API_KEY }}
+          FN_SB_SERVICE_ROLE_KEY: ${{ secrets.FN_SB_SERVICE_ROLE_KEY }}
+          FN_GROQ_API_KEY: ${{ secrets.FN_GROQ_API_KEY }}
+          FN_GROQ_MODEL: ${{ secrets.FN_GROQ_MODEL }}
+        run: bash recette-outils/deployer-fonctions.sh
