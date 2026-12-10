@@ -9,7 +9,10 @@
 # 4. Déploie toutes les fonctions sur la recette. Jamais sur la prod.
 #
 # Secrets GitHub utilisés :
-#   SUPABASE_ACCESS_TOKEN  jeton personnel Supabase (Account > Access Tokens)
+#   SUPABASE_PROD_READ_TOKEN jeton Supabase limité au projet PROD, lecture
+#                          des Edge Functions seulement (sert au téléchargement)
+#   SUPABASE_ACCESS_TOKEN  jeton Supabase limité au projet RECETTE, écriture
+#                          des Edge Functions et des secrets (sert au déploiement)
 #   FN_RESEND_API_KEY      clé Resend « MyTunigo Recette »
 #   FN_SB_SERVICE_ROLE_KEY clé service_role du projet de RECETTE
 #   FN_GROQ_API_KEY        clé Groq (Aliya)
@@ -28,6 +31,7 @@ export SUPABASE_YES=1
 titre() { echo; echo "=== $1 ==="; }
 stop()  { echo "::error::$1"; exit 1; }
 : "${SUPABASE_ACCESS_TOKEN:?secret SUPABASE_ACCESS_TOKEN manquant}"
+: "${SUPABASE_PROD_READ_TOKEN:?secret SUPABASE_PROD_READ_TOKEN manquant}"
 [[ "$REC_REF" != "$PROD_REF" ]] || stop "La recette pointe vers la prod."
 
 WD="$(mktemp -d)"; trap 'rm -rf "$WD"' EXIT
@@ -35,7 +39,7 @@ mkdir -p "$WD/supabase"
 printf 'project_id = "mytunigo-recette"\n\n[functions.ical-export]\nverify_jwt = false\n' > "$WD/supabase/config.toml"
 
 titre "1/4 Téléchargement des fonctions de la prod (lecture seule)"
-$SB functions download --use-api --remote="$PROD_REF" --workdir "$WD"
+SUPABASE_ACCESS_TOKEN="$SUPABASE_PROD_READ_TOKEN" $SB functions download --use-api --remote="$PROD_REF" --workdir "$WD"
 FN="$WD/supabase/functions"
 ls "$FN"
 

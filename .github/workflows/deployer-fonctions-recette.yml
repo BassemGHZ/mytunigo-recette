@@ -24,6 +24,7 @@ jobs:
       - name: Copie des fonctions prod -> recette
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROD_READ_TOKEN: ${{ secrets.SUPABASE_PROD_READ_TOKEN }}
           FN_RESEND_API_KEY: ${{ secrets.FN_RESEND_API_KEY }}
           FN_SB_SERVICE_ROLE_KEY: ${{ secrets.FN_SB_SERVICE_ROLE_KEY }}
           FN_GROQ_API_KEY: ${{ secrets.FN_GROQ_API_KEY }}
