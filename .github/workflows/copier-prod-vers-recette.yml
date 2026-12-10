@@ -23,10 +23,16 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Confirmation
-        if: ${{ github.event.inputs.confirmation != 'RECETTE' }}
+        env:
+          SAISIE: ${{ github.event.inputs.confirmation }}
         run: |
-          echo "::error::Confirmation absente : taper RECETTE dans le champ du lancement."
-          exit 1
+          # Majuscules/minuscules et espaces autour ignorés
+          v="$(echo "$SAISIE" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')"
+          if [ "$v" != "RECETTE" ]; then
+            echo "::error::Confirmation incorrecte (reçu : « $SAISIE »). Taper RECETTE dans le champ du lancement."
+            exit 1
+          fi
+          echo "Confirmation reçue."
 
       - uses: actions/checkout@v4
 
