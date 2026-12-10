@@ -13,7 +13,7 @@
 
 SELECT '-- 1. Buckets';
 SELECT format('INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types) VALUES (%L, %L, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET public = EXCLUDED.public, file_size_limit = EXCLUDED.file_size_limit, allowed_mime_types = EXCLUDED.allowed_mime_types;',
-              id, name, public, coalesce(file_size_limit::text, 'NULL'),
+              id, name, CASE WHEN public THEN 'true' ELSE 'false' END, coalesce(file_size_limit::text, 'NULL'),
               coalesce(quote_literal(allowed_mime_types::text) || '::text[]', 'NULL'))
 FROM storage.buckets ORDER BY id;
 
