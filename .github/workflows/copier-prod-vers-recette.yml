@@ -1,0 +1,47 @@
+# MyTunigo — copie de la prod vers la recette (données anonymisées).
+# Lancement manuel uniquement : onglet Actions > « Copier la prod vers la recette » > Run workflow.
+name: Copier la prod vers la recette
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Taper RECETTE pour confirmer (la base de recette sera vidée puis recopiée)"
+        required: true
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copie-recette
+  cancel-in-progress: false
+
+jobs:
+  copier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Confirmation
+        if: ${{ github.event.inputs.confirmation != 'RECETTE' }}
+        run: |
+          echo "::error::Confirmation absente : taper RECETTE dans le champ du lancement."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: Outils PostgreSQL 17
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Copie et anonymisation
+        env:
+          PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          RECETTE_DB_URL: ${{ secrets.RECETTE_DB_URL }}
+          RECETTE_DB_PASSWORD: ${{ secrets.RECETTE_DB_PASSWORD }}
+        run: bash recette-outils/copier-prod-vers-recette.sh
