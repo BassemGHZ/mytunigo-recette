@@ -34,14 +34,14 @@ END $$;
 -- Comptes (les sessions, identités… suivent par cascade)
 DELETE FROM auth.users;
 
--- Schéma public : vidé puis recréé avec les droits Supabase standards
+-- Schéma public : vidé puis recréé
 DROP SCHEMA IF EXISTS public CASCADE;
 CREATE SCHEMA public;
 GRANT USAGE ON SCHEMA public TO postgres, anon, authenticated, service_role;
 GRANT ALL ON SCHEMA public TO postgres;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES    TO postgres, anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO postgres, anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres, anon, authenticated, service_role;
+-- Pas de droits par défaut ici : la structure copiée porte exactement les
+-- droits de la prod (et pg_dump recrée ses droits par défaut). En ajouter
+-- avant la copie donnait à anon/authenticated des droits que la prod n'a pas.
 
 -- Extensions (mêmes emplacements que la prod)
 CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
