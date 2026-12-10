@@ -31,12 +31,14 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- Comptes (les sessions, identités… suivent par cascade)
-DELETE FROM auth.users;
-
 -- Schéma public : vidé puis recréé
 DROP SCHEMA IF EXISTS public CASCADE;
 CREATE SCHEMA public;
+
+-- Comptes (après le schéma public, dont les tables pointent vers auth.users ;
+-- les sessions, identités… suivent par cascade)
+DELETE FROM auth.users;
+
 GRANT USAGE ON SCHEMA public TO postgres, anon, authenticated, service_role;
 GRANT ALL ON SCHEMA public TO postgres;
 -- Pas de droits par défaut ici : la structure copiée porte exactement les
